@@ -1,0 +1,1 @@
+Use Python ASGI adapter for provisioning only; observe HTTP responses. Pin target revision in CI. Never use real data. QA owns expected values; agents propose, humans review. Missing evidence is not success.

@@ -1,0 +1,1 @@
+T1 implement S/R/C/F and JSON observations. T2 challenge decision logic with incomplete and false green inputs. T3 manual CI and agent instructions. Consistency: retry and conflict need independent reads; distinct IDs alone do not prove isolation. No open policy decisions for this subset.
