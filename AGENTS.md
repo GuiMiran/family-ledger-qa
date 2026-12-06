@@ -1,0 +1,3 @@
+# QA reviewer protocol v1
+Use only synthetic data. Read specs/001-receipt-retry/spec.md and the pinned BR-008 before proposing tests. Do not import product logic to compute expectations. Return requirement, risk, input, expected observable effect, negative control and uncertainty. Record model and prompt revision when known. Never accept a model verdict as evidence.
+Run smoke before retry, conflict and isolation. Report raw decision, both revisions, missing cases and residual risks. Never edit assertions to make a run green. Route changes to contracts, expected values, target pin, workflow or verifier to an independent human owner via a planning-first Spec Kit change. Never merge or deploy.
