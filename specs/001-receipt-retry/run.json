@@ -1,0 +1,64 @@
+{
+  "run": "784bcdaf-57be-4060-8a27-c9f92dc1913f",
+  "requirement": "BR-008",
+  "scope": "partial ASGI SQLite",
+  "observed": {
+    "S": [
+      201,
+      true
+    ],
+    "R": [
+      201,
+      true,
+      200,
+      true,
+      200,
+      true
+    ],
+    "C": [
+      409,
+      200,
+      true,
+      200,
+      true
+    ],
+    "F": [
+      404,
+      200,
+      true,
+      201,
+      true
+    ]
+  },
+  "expected": {
+    "S": [
+      201,
+      true
+    ],
+    "R": [
+      201,
+      true,
+      200,
+      true,
+      200,
+      true
+    ],
+    "C": [
+      409,
+      200,
+      true,
+      200,
+      true
+    ],
+    "F": [
+      404,
+      200,
+      true,
+      201,
+      true
+    ]
+  },
+  "target": "560d3a2643d4c38d2ec14dac791776fbb02722b0",
+  "qa": "2696e8664ea4e6797b8df580a50b6bfece50cebb",
+  "decision": "PASS"
+}
