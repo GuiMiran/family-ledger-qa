@@ -1,0 +1,2 @@
+# BR-008 · external observer
+Retry the same €4 receipt on an ephemeral pinned target. Require two 201s, identical ID, one persisted receipt and €4 analytics. Distinguish duplicate (FAIL) and omitted total (NO_EVIDENCE). Narrow slice of AC-009; not concurrency.
