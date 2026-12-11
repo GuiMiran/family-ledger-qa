@@ -1,0 +1,3 @@
+# Evidence
+Target 560d3a2643d4c38d2ec14dac791776fbb02722b0, QA baseline 45fd56c + this change. Local .NET SDK 8.0.428, Python fixture via uvicorn over loopback, disposable SQLite. dotnet test dotnet/Retry.csproj --logger trx: 3 passed, 0 skipped. One live retry scenario plus two synthetic oracle checks (not mutant deployments). No production data. Spec Kit staging create-new-feature, setup-plan, setup-tasks. Independent owner review and Azure execution pending.
+To run in Azure Pipelines: import existing repository YAML azure-pipelines.yml, select the reviewed branch, run manually. No service deployment or branch policy. Read context.txt plus BR008.trx together. Missing TRX is not approval.
