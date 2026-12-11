@@ -1,0 +1,38 @@
+trigger: none
+pr: none
+pool:
+  vmImage: ubuntu-latest
+steps:
+- checkout: self
+  persistCredentials: false
+- task: UsePythonVersion@0
+  inputs: { versionSpec: '3.12' }
+- task: UseDotNet@2
+  inputs: { packageType: sdk, version: '8.0.x' }
+- bash: |
+    set -euo pipefail
+    umask 077
+    target=560d3a2643d4c38d2ec14dac791776fbb02722b0
+    mkdir -p "$BUILD_ARTIFACTSTAGINGDIRECTORY/br008"
+    evidence="$BUILD_ARTIFACTSTAGINGDIRECTORY/br008"
+    git clone --quiet https://github.com/GuiMiran/family-ledger.git "$AGENT_TEMPDIRECTORY/ledger"
+    git -C "$AGENT_TEMPDIRECTORY/ledger" checkout --quiet --detach "$target"
+    test "$(git rev-parse HEAD)" = "$BUILD_SOURCEVERSION"
+    printf 'requirement=BR-008\ntarget=%s\nqa=%s\nbuild=%s\nattempt=%s\n' "$target" "$BUILD_SOURCEVERSION" "$BUILD_BUILDID" "$SYSTEM_JOBATTEMPT" > "$evidence/context.txt"
+    python -m pip install -e "$AGENT_TEMPDIRECTORY/ledger"
+    export QA_TOKEN_FILE="$AGENT_TEMPDIRECTORY/br008-$SYSTEM_JOBATTEMPT.token"
+    python dotnet/fixture.py &
+    pid=$!
+    trap 'kill "$pid" 2>/dev/null || true; rm -f -- "$QA_TOKEN_FILE"' EXIT
+    curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:18742/openapi.json -o /dev/null
+    dotnet test dotnet/Retry.csproj --logger "trx;LogFileName=BR008.trx" --results-directory "$evidence"
+  displayName: Observe BR-008 across HTTP
+- task: PublishTestResults@2
+  condition: always()
+  inputs:
+    testResultsFormat: VSTest
+    testResultsFiles: '$(Build.ArtifactStagingDirectory)/br008/*.trx'
+    failTaskOnMissingResultsFile: true
+- publish: $(Build.ArtifactStagingDirectory)/br008
+  artifact: br008-$(System.JobAttempt)
+  condition: always()
