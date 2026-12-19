@@ -1,0 +1,2 @@
+# Evidence scope
+Retains 002 live HTTP oracle plus two synthetic controls. CI artifact: BR008.trx and context.txt. A workflow file or the previous .NET 8 run is not .NET 10 evidence. Check the Actions run for this exact head. Independent owner review pending.

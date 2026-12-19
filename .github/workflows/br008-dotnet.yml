@@ -1,0 +1,58 @@
+name: BR-008 API (.NET 10)
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  retry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      QA_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      TARGET_SHA: 560d3a2643d4c38d2ec14dac791776fbb02722b0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.QA_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: GuiMiran/family-ledger
+          ref: ${{ env.TARGET_SHA }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Observe two submissions over HTTP
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir results
+          test "$(git rev-parse HEAD)" = "$QA_SHA"
+          test "$(git -C target rev-parse HEAD)" = "$TARGET_SHA"
+          printf '%s\n' "QA=$QA_SHA" "target=$TARGET_SHA" "run=$GITHUB_RUN_ID" "attempt=$GITHUB_RUN_ATTEMPT" "sdk=$(dotnet --version)" > results/context.txt
+          python -m pip install -e ./target
+          export QA_TOKEN_FILE="$RUNNER_TEMP/receipt.token"
+          python dotnet/fixture.py &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; rm -f -- "$QA_TOKEN_FILE"' EXIT
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:18742/openapi.json -o /dev/null
+          dotnet test dotnet/Retry.csproj --logger 'trx;LogFileName=BR008.trx' --results-directory results
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          rows=ET.parse("results/BR008.trx").findall(".//{*}UnitTestResult")
+          expected={"RepeatedReceiptRemainsFourEuros","DuplicateSpendIsFailure","MissingReadIsNotGreen"}
+          assert len(rows)==3 and {r.get("testName").split(".")[-1] for r in rows if r.get("outcome")=="Passed"}==expected, "Missing or failed BR-008 evidence"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: BR008-${{ github.run_id }}-${{ github.run_attempt }}
+          path: results/
+          if-no-files-found: error
