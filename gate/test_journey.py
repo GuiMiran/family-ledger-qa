@@ -3,6 +3,7 @@ import json
 import threading
 import unittest
 import uuid
+from difflib import SequenceMatcher
 
 import httpx
 import jwt
@@ -103,6 +104,18 @@ class Gate(unittest.TestCase):
         self.assertEqual(decide({**results, 'extra': {'ok': True}}, REQUIRED), 'INVALID_EVIDENCE')
         del results['inventory_matches']
         self.assertEqual(decide(results, REQUIRED), 'NO_EVIDENCE')
+
+    def test_texts_never_resemble_those_of_other_runs(self):
+        # Integration keeps its data: a resembling text would be recognised instead of asked.
+        texts = []
+        for _ in range(60):
+            stub = Stub()
+            client = httpx.Client(transport=httpx.MockTransport(stub), base_url='http://stub')
+            Journey(client, SECRET, A, B, version='1.0.0').execute()
+            texts.append({row['body']['lines'][0]['raw_text'].casefold() for row in stub.rows})
+        closest = max(SequenceMatcher(None, one, two).ratio() for i, run in enumerate(texts)
+                      for other in texts[:i] for one in run for two in other)
+        self.assertLess(closest, 0.6)
 
 
 if __name__ == '__main__':
