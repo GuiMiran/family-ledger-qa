@@ -2,6 +2,8 @@
 **ES:** Si el móvil pierde la respuesta y reenvía una compra de 4 €, deben seguir figurando 4 €, no 8 €. Una segunda familia puede usar la misma clave sin ver la primera compra.
 **EN:** A successful HTTP retry can still double spending. Check the receipt list and confirmed total, then repeat across a second isolated family.
 
+**[Puerta de calidad / Release gate](gate/README.md)** evaluates an exact product commit before it reaches another environment.
+
 ## Run from this Git checkout (Python 3.12, fresh virtual environment)
 ```sh
 git clone https://github.com/GuiMiran/family-ledger.git ../ledger-target
