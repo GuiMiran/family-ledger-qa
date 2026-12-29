@@ -41,6 +41,8 @@ class Journey:
         self.a = {'Authorization': 'Bearer ' + token(secret, family_a)}
         self.b = {'Authorization': 'Bearer ' + token(secret, family_b)}
         self.run = uuid.uuid4().hex[:10].upper()
+        # Integration keeps its data and the product recognises similar texts: share almost nothing between runs.
+        self.text, self.race_text = ('QA ' + (uuid.uuid4().hex + uuid.uuid4().hex)[:48].upper() for _ in range(2))
         self.results = {}
 
     def get(self, path, who, **params):
@@ -94,7 +96,7 @@ class Journey:
                   for who in ({}, forged)]
         self.check('access_rejected', set(denied) == {401}, denied)
 
-        text, key = 'QA APPLES ' + self.run, 'qa-' + self.run
+        text, key = self.text, 'qa-' + self.run
         before_ids, before_total = self.ids(self.a), self.total(self.a)
         first = self.post(receipt(text), self.a, key)
         rid = first.json().get('id') if first.status_code == 201 else None
@@ -110,7 +112,7 @@ class Journey:
         changed = self.post(receipt(text + ' CHANGED'), self.a, key)
         self.check('changed_retry_rejected', rid and changed.status_code == 409 and unchanged(), changed.status_code)
 
-        race_text = 'QA RACE ' + self.run
+        race_text = self.race_text
         race_ids, race_total = self.ids(self.a), self.total(self.a)
         with concurrent.futures.ThreadPoolExecutor(6) as pool:
             answers = list(pool.map(lambda _: self.post(receipt(race_text), self.a, key + '-race'), range(6)))
